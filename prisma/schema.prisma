@@ -1,0 +1,83 @@
+// Prisma schema for the Student Management System.
+// The User model is the canonical application profile, keyed to the
+// external authentication provider via `authId`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+}
+
+model User {
+  id        String   @id @default(uuid())
+  // Stable identifier issued by the external auth provider (JWT `sub`).
+  authId    String   @unique
+  email     String   @unique
+  name      String
+  role      Role     @default(STUDENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scheduleEntries ScheduleEntry[] @relation("TeacherScheduleEntries")
+  enrollments     Enrollment[]    @relation("StudentEnrollments")
+
+  @@index([email])
+}
+
+// A single timetable slot: one subject taught by one teacher, in one room,
+// on a fixed day/period from the shared period configuration (see
+// src/shared/periods.ts — Period 1-8, Mon-Fri). Conflict detection (e.g.
+// double-booking a teacher/room) is intentionally out of scope for now.
+model ScheduleEntry {
+  id        String   @id @default(uuid())
+  day       Weekday
+  period    Int
+  teacherId String
+  teacher   User     @relation("TeacherScheduleEntries", fields: [teacherId], references: [id])
+  room      String
+  subject   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  enrollments Enrollment[]
+
+  @@index([subject])
+  @@index([day, period])
+  @@index([teacherId])
+}
+
+// Links a STUDENT user to a ScheduleEntry (timetable slot) they are enrolled
+// in. Deleting a ScheduleEntry must cascade-delete its Enrollment records to
+// preserve referential integrity — enforced here at the DB level via
+// `onDelete: Cascade` and, defensively, in application code (see
+// src/services/enrollmentService.ts) so the count of affected students can
+// be surfaced to the Admin UI *before* the destructive action is confirmed.
+model Enrollment {
+  id              String   @id @default(uuid())
+  studentId       String
+  student         User     @relation("StudentEnrollments", fields: [studentId], references: [id])
+  scheduleEntryId String
+  scheduleEntry   ScheduleEntry @relation(fields: [scheduleEntryId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+
+  @@unique([studentId, scheduleEntryId])
+  @@index([scheduleEntryId])
+  @@index([studentId])
+}
