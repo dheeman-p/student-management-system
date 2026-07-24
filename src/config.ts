@@ -5,7 +5,12 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 const DEFAULT_DEV_JWT_SECRET = 'insecure-dev-secret-do-not-use-in-production';
-const DEFAULT_FRONTEND_URL = 'http://localhost:5173';
+// Must match the Vite dev server's configured port (see frontend/vite.config.ts,
+// server.port / strictPort). If these two values drift apart, the browser
+// blocks every cross-origin request the login form makes (CORS), which is a
+// common cause of "can't login" reports right after the frontend's dev port
+// is changed.
+const DEFAULT_FRONTEND_URL = 'http://localhost:6789';
 
 if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
   throw new Error('JWT_SECRET must be set when NODE_ENV=production');
