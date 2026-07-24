@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { login } from '../controllers/authController';
+import { login, getMe } from '../controllers/authController';
+import { authenticate } from '../middleware/auth';
 
 /**
  * @swagger
@@ -44,5 +45,25 @@ const router = Router();
  *         description: Invalid email or password
  */
 router.post('/login', login);
+
+/**
+ * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: Get the authenticated user's own profile
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: The authenticated user's profile
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       401:
+ *         description: Missing, invalid, or expired bearer token
+ */
+router.get('/me', authenticate, getMe);
 
 export default router;

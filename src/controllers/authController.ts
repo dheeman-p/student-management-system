@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import User from '../models/User';
 import catchAsync from '../utils/catchAsync';
 import { signToken } from '../utils/jwt';
+import { AuthenticatedRequest } from '../middleware/auth';
 
 export const createUser = async (req: Request, res: Response) => {
   try {
@@ -54,5 +55,32 @@ export const login = async (req: Request, res: Response) => {
     return res.status(200).json({ token });
   } catch (error) {
     return res.status(500).json({ message: 'Error logging in', error });
+  }
+};
+
+/**
+ * Returns the profile of the currently authenticated user (protected by the
+ * `authenticate` middleware). Login identity and profile are the same
+ * record, so this always resolves the User by the id embedded in the token
+ * and returns that record's own id — there is no separate profile entity.
+ */
+export const getMe = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const user = await User.findById(req.user?.id);
+
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
+
+    return res.status(200).json({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      active: user.active,
+      profile_picture: user.profile_picture,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error fetching profile', error });
   }
 };
