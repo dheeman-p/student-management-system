@@ -1,26 +1,18 @@
-import express from 'express';
 import mongoose from 'mongoose';
+import app from './app';
 import { setupSwagger } from './swaggerConfig';
-import { json } from 'body-parser';
-import userRoutes from './routes/userRoutes';
-import * as dotenv from 'dotenv';
-dotenv.config({ path: '.env'})
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-app.use(json());
-app.use('/users', userRoutes);
+import { config } from './config';
 
 // Setup Swagger
 setupSwagger(app);
 
 const startServer = async () => {
   try {
-    await mongoose.connect(process.env.DB_URL as string);
+    await mongoose.connect(config.dbUrl as string);
     console.log('Connected to MongoDB');
-    
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+
+    app.listen(config.port, () => {
+      console.log(`Server is running on port ${config.port}`);
     });
   } catch (error) {
     console.error('Error connecting to MongoDB', error);
