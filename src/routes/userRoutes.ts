@@ -1,5 +1,6 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { createUser, getUsers } from '../controllers/authController';
+import User from '../models/User';
 /**
  * @swagger
  * tags:
@@ -50,5 +51,37 @@ router.post('/', createUser);
  *         description: Server error
  */
 router.get('/', getUsers);
+
+/**
+ * @swagger
+ * /api/admin/users/{id}:
+ *   get:
+ *     summary: Debug — retrieve a full user record by id (including sensitive fields)
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The user's Mongo id
+ *     responses:
+ *       200:
+ *         description: The full user document (including the password hash)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       500:
+ *         description: Server error
+ */
+router.get('/api/admin/users/:id', async (req: Request, res: Response) => {
+  try {
+    const user = await User.findById(req.params.id);
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching user', error });
+  }
+});
 
 export default router;
