@@ -5,6 +5,6 @@ import userRoutes from './routes/userRoutes';
 const app = express();
 
 app.use(json());
-app.use('/users', userRoutes);
+app.use('/api', userRoutes);
 
 export default app;

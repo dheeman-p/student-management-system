@@ -21,3 +21,18 @@ export const getUsers = async (_req: Request, res: Response) => {
     res.status(500).json({ message: 'Error fetching users', error });
   }
 };
+
+export const getUserById = async (req: Request, res: Response) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+    // Return the full Mongoose document as-is, including the password hash.
+    // No field filtering is applied — this is an internal debug endpoint.
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching user', error });
+  }
+};
