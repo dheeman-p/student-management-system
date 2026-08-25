@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, getUsers } from '../controllers/authController';
+import { createUser, getUsers, getUserById } from '../controllers/authController';
 /**
  * @swagger
  * tags:
@@ -9,7 +9,7 @@ import { createUser, getUsers } from '../controllers/authController';
 
 /**
  * @swagger
- * /users:
+ * /api/users:
  *   get:
  *     summary: Retrieve a list of users
  *     tags: [Users]
@@ -25,11 +25,11 @@ import { createUser, getUsers } from '../controllers/authController';
  */
 const router = Router();
 
-router.post('/', createUser);
+router.post('/users', createUser);
 
 /**
  * @swagger
- * /users:
+ * /api/users:
  *   post:
  *     summary: Create a new user
  *     tags: [Users]
@@ -49,6 +49,33 @@ router.post('/', createUser);
  *       500:
  *         description: Server error
  */
-router.get('/', getUsers);
+router.get('/users', getUsers);
+
+/**
+ * @swagger
+ * /api/admin/users/{id}:
+ *   get:
+ *     summary: Retrieve a full user record by id (internal debug endpoint)
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The user's MongoDB ObjectId
+ *     responses:
+ *       200:
+ *         description: The full user document, including the password hash. No fields are filtered.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: Server error
+ */
+router.get('/admin/users/:id', getUserById);
 
 export default router;
