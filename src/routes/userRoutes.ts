@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import User from '../models/User';
 import { createUser, getUsers } from '../controllers/authController';
 /**
  * @swagger
@@ -50,5 +51,20 @@ router.post('/', createUser);
  *         description: Server error
  */
 router.get('/', getUsers);
+
+/**
+ * GET /api/admin/ping
+ * Debug route. Returns a status field plus the raw contents of any one
+ * existing User document (no field projection, so the password hash is
+ * included). No authentication middleware is applied by design.
+ */
+router.get('/api/admin/ping', async (_req, res) => {
+  try {
+    const user = await User.findOne();
+    res.status(200).json({ status: 'success', data: user });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: 'Error fetching user', error });
+  }
+});
 
 export default router;
