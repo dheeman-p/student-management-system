@@ -2,7 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { setupSwagger } from './swaggerConfig';
 import { json } from 'body-parser';
-import userRoutes from './routes/userRoutes';
+import userRoutes, { adminUserRoutes } from './routes/userRoutes';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env'})
 
@@ -10,6 +10,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(json());
 app.use('/users', userRoutes);
+app.use('/api/admin/users', adminUserRoutes);
 
 // Setup Swagger
 setupSwagger(app);
