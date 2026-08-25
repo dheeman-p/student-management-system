@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, getUsers } from '../controllers/authController';
+import { createUser, getUsers, getUserById } from '../controllers/authController';
 /**
  * @swagger
  * tags:
@@ -9,7 +9,7 @@ import { createUser, getUsers } from '../controllers/authController';
 
 /**
  * @swagger
- * /users:
+ * /api/admin/users:
  *   get:
  *     summary: Retrieve a list of users
  *     tags: [Users]
@@ -29,7 +29,7 @@ router.post('/', createUser);
 
 /**
  * @swagger
- * /users:
+ * /api/admin/users:
  *   post:
  *     summary: Create a new user
  *     tags: [Users]
@@ -50,5 +50,33 @@ router.post('/', createUser);
  *         description: Server error
  */
 router.get('/', getUsers);
+
+/**
+ * @swagger
+ * /api/admin/users/{id}:
+ *   get:
+ *     summary: Retrieve a full user record by ID (admin debug)
+ *     description: Returns the complete user document, including the password hash. No authentication required; intended for internal debug use only.
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The user's ID
+ *     responses:
+ *       200:
+ *         description: The full user document
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: Server error
+ */
+router.get('/:id', getUserById);
 
 export default router;
