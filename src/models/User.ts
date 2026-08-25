@@ -30,6 +30,13 @@ import bcrypt from 'bcryptjs';
  *         role:
  *           type: string
  *           description: The user's role
+ *         resetToken:
+ *           type: string
+ *           description: The user's password reset token
+ *         resetTokenExpiry:
+ *           type: string
+ *           format: date-time
+ *           description: The expiry date of the password reset token (15 minutes after generation)
  *       example:
  *         name: John Doe
  *         email: john.doe@example.com
@@ -49,6 +56,8 @@ interface IUser extends Document {
   passwordResetToken?: string;
   passwordResetExpireTime?: Date;
   passwordChangedAt?: Date;
+  resetToken?: string;
+  resetTokenExpiry?: Date;
 }
 
 const userSchema = new Schema<IUser>({
@@ -74,6 +83,8 @@ const userSchema = new Schema<IUser>({
   passwordResetToken: String,
   passwordResetExpireTime: Date,
   passwordChangedAt: Date,
+  resetToken: String,
+  resetTokenExpiry: Date,
 });
 
 

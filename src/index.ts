@@ -10,6 +10,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(json());
 app.use('/users', userRoutes);
+app.use('/auth', userRoutes);
+app.use('/api/auth', userRoutes);
 
 // Setup Swagger
 setupSwagger(app);

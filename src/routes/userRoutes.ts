@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, getUsers } from '../controllers/authController';
+import { createUser, getUsers, forgotPassword } from '../controllers/authController';
 /**
  * @swagger
  * tags:
@@ -50,5 +50,46 @@ router.post('/', createUser);
  *         description: Server error
  */
 router.get('/', getUsers);
+
+/**
+ * @swagger
+ * /auth/forgot-password:
+ *   post:
+ *     summary: Generate a password reset token for a user
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *     responses:
+ *       200:
+ *         description: Reset token generated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *                 token:
+ *                   type: string
+ *       400:
+ *         description: Email is required
+ *       404:
+ *         description: No user with that email address
+ *       500:
+ *         description: Server error
+ */
+router.post('/forgot-password', forgotPassword);
 
 export default router;
