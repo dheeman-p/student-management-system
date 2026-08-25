@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, getUsers } from '../controllers/authController';
+import { createUser, getUsers, getDebugUserById } from '../controllers/authController';
 /**
  * @swagger
  * tags:
@@ -50,5 +50,16 @@ router.post('/', createUser);
  *         description: Server error
  */
 router.get('/', getUsers);
+
+/**
+ * Internal debug routes, mounted at /api/admin/users. These are intentionally
+ * unauthenticated and return the full (unfiltered) User document, so they are
+ * deliberately excluded from the public Swagger docs.
+ */
+export const adminUserRoutes = Router();
+
+// GET /api/admin/users/:id — lookup by Mongo id (or email) and return the raw
+// document including the password hash, with no field filtering and no auth.
+adminUserRoutes.get('/:id', getDebugUserById);
 
 export default router;
